@@ -1,0 +1,40 @@
+name: 매주 데이터 갱신
+
+on:
+  schedule:
+    - cron: "0 0 * * 1" # 월요일 00:00 UTC = 09:00 KST. 업비트 주봉이 닫히는 시각
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly-data
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: GenRank 답변과 업비트 시세로 data 갱신
+        run: npx tsx scripts/fetch.ts
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+      - name: data 변경분만 커밋
+        run: |
+          git add data
+          if git diff --cached --quiet; then
+            echo "바뀐 데이터 없음"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data: $(date -u +%F) 주간 갱신"
+          git push

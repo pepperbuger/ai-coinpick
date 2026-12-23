@@ -1,0 +1,22 @@
+node_modules/
+.next/
+out/
+.vercel/
+*.tsbuildinfo
+
+# API 키: 절대 커밋 금지
+.env
+.env.*
+!.env.example
+
+# GenRank 원문 답변과 업비트 시세 원본: 재배포 금지라 저장소에 올리지 않음
+.cache/
+next-env.d.ts
+
+# 홍보 글 초안: 게시용이라 저장소에 올리지 않음
+홍보글.md
+
+# 기획 문서와 작업 메모: 내 PC에만 보관
+CLAUDE.md
+PLAN.md
+GenRank*.md
