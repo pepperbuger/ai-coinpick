@@ -2,7 +2,7 @@
 
 **AI가 유망하다던 코인, 그때 샀으면 지금 얼마일까?**
 
-**[사이트 열기: ai-coinpick.vercel.app](https://ai-coinpick.vercel.app)**
+**[사이트 열기: ai-coinpick.vercel.app](https://ai-coinpick.vercel.app)** · [시연 영상 (53초)](https://youtu.be/OE2rXNSSkbI)
 
 ![AI 3곳 이상이 같이 부른 알트코인을 10월 25일에 100만 원어치 샀을 때의 결과 화면. 651,867원, -34.81%](docs/home.png)
 
