@@ -2,7 +2,7 @@
 
 **AI가 유망하다던 코인, 그때 샀으면 지금 얼마일까?**
 
-**[사이트 열기: ai-coinpick.vercel.app](https://ai-coinpick.vercel.app)** · [시연 영상 (53초)](https://youtu.be/OE2rXNSSkbI)
+**[사이트 열기: ai-coinpick.vercel.app](https://ai-coinpick.vercel.app)** · [시연 영상 (57초)](https://youtu.be/V9H6uLU_BJE)
 
 금요일 밤, X에서 "AI가 뽑은 유망 코인" 글을 보고 업비트를 열기 직전인 사람이 쓰는 사이트입니다. 사려던 코인을 고르고 단추를 꾹 누르고 있으면 참는 것, 손을 떼면 그 주에 산 것이 됩니다. AI 6곳(ChatGPT, Claude, Gemini, 구글 AI 개요, 네이버 AI 브리핑, 네이버 AI탭)이 그 코인을 부른 지난 8주가 업비트 실제 종가로 지나가고, 지킨 돈이나 놓친 돈이 적힌 **안 산 영수증**이 찍혀 나옵니다. 이번 주는 진짜로 참고 장부에 적으면 다음 월요일에 채점합니다. AI 답변은 [GenRank](https://www.genrank.com) API에서 매주 받습니다.
 
