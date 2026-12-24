@@ -29,3 +29,5 @@ export function dayLabel(date: string): string {
 /** 상승 빨강, 하락 파랑. 화면에 0.00으로 보이면 색을 넣지 않는다 */
 export const trend = (n: number): "up" | "down" | "flat" =>
   Math.abs(n) < 0.005 ? "flat" : n > 0 ? "up" : "down";
+
+export const shortDate = (date: string) => `${Number(date.slice(5, 7))}.${Number(date.slice(8))}`;

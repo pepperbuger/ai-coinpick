@@ -49,7 +49,7 @@ button, input, select { font: inherit; color: inherit; }
 .masthead nav a:hover { text-decoration: underline; }
 
 /* 제목 */
-.lede { padding: 28px 0 24px; }
+.lede { padding: 22px 0 18px; }
 h1 { font: 900 clamp(29px, 7.6vw, 52px)/1.28 var(--serif); letter-spacing: -0.03em; text-wrap: balance; }
 .lede p { margin-top: 12px; max-width: 40em; }
 section { border-top: 3px solid var(--ink); padding: 16px 0 36px; }
@@ -116,10 +116,39 @@ th:last-child, td:last-child { padding-right: 0; }
 .verdict { font: 900 21px/1.4 var(--serif); margin-top: 14px; }
 
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; align-items: center; }
-.btn { min-height: 48px; padding: 0 20px; border: 1px solid var(--ink); background: var(--paper); cursor: pointer; font-weight: 600; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; border: 1px solid var(--ink); background: var(--paper); cursor: pointer; font-weight: 600; }
 .btn.main { background: var(--ink); color: var(--paper); }
 .btn:hover { text-decoration: underline; text-underline-offset: 4px; }
 .btn:disabled { opacity: 0.5; cursor: default; text-decoration: none; }
+
+a.btn { text-decoration: none; }
+
+/* 사기 전에: 코인 기록과 안 산 코인 장부 */
+.check { display: grid; gap: 16px; }
+.check > * { min-width: 0; }
+.check .sentence { line-height: 1.9; }
+.check-record h3 { font: 900 22px/1.4 var(--serif); }
+.check-record h3 .num { font-size: 15px; font-weight: 500; }
+.check-record p { margin-top: 6px; }
+.check-record figure { margin-top: 14px; }
+.check-record figure + p { margin-top: 14px; }
+.strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-top: 8px; }
+.strip li { display: flex; flex-direction: column; align-items: center; font-size: 12px; line-height: 1.5; white-space: nowrap; }
+.strip .num { font-weight: 600; letter-spacing: -0.05em; }
+.strip .num.mute { font-family: var(--sans); font-weight: 400; }
+.strip-plot { position: relative; width: 100%; height: 72px; margin-bottom: 4px; background: linear-gradient(var(--ink), var(--ink)) 0 50% / 100% 1px no-repeat; }
+.strip-bar { position: absolute; left: 18%; right: 18%; min-height: 2px; background: currentColor; }
+.strip-bar.up { bottom: 50%; }
+.strip-bar.down, .strip-bar.flat { top: 50%; }
+.strip-bar.hollow { background: var(--paper); border: 1.5px solid currentColor; }
+.book-total { margin: 4px 0 14px; }
+.book { margin-top: 12px; }
+.book-example { margin-top: 12px; font: 900 21px/1.6 var(--serif); }
+.book-example .num { font-size: 0.95em; }
+.remove { width: 44px; height: 44px; margin: -8px -12px -8px 0; border: 0; background: none; cursor: pointer; font-size: 20px; }
+.late { border: 2px solid var(--ink); padding: 12px 14px; margin-top: 16px; }
+.next { border-top: 3px solid var(--ink); padding: 18px 0 20px; }
+.next + .sim { border-top: 1px solid var(--ink); }
 
 /* 상태 화면 */
 .state { border: 1px solid var(--ink); padding: 24px 18px; }
@@ -156,6 +185,10 @@ footer p + p { margin-top: 6px; }
   .masthead nav { margin: 0; padding: 0; }
   .lede { padding: 44px 0 34px; }
   .sim { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px 48px; padding-top: 28px; }
+  .check { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr; gap: 20px 48px; }
+  .check-record { grid-column: 2; grid-row: 1 / 3; }
+  .strip-plot { height: 110px; }
+  .strip li { font-size: 14px; }
   .sentence { font-size: 23px; }
   .amount { font-size: 23px; }
   .duel { padding: 26px 28px; }

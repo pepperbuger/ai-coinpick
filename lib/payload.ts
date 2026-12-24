@@ -10,11 +10,13 @@ export type SitePayload = {
   names: Record<string, string>;
   /** AI가 부른 코인의 GenRank 브랜드 slug. 여기 있는 코인만 /coin 페이지가 있다 */
   slugs: Record<string, string>;
+  /** 주별로 부른 AI. 형식은 lib/ledger.ts의 packCalls */
+  calls: Record<string, number[]>;
 };
 
 export type QuestionPicks = { question: string; picks: Pick[] };
 
-export function packReturns(returns: WeeklyReturn[]): Omit<SitePayload, "weeks" | "names" | "slugs"> {
+export function packReturns(returns: WeeklyReturn[]): Omit<SitePayload, "weeks" | "names" | "slugs" | "calls"> {
   const returnWeeks = [...new Set(returns.map((r) => r.week))].sort();
   const packed: Record<string, (number | null)[]> = {};
   for (const r of returns) {

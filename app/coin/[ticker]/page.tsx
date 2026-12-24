@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { coins, returns, weeks } from "../../../lib/data";
 import { dayLabel, signedPct, trend, weekLabel } from "../../../lib/format";
@@ -65,7 +64,8 @@ export default async function CoinPage({ params }: Props) {
           <p className="result-note">그 주의 업비트 시세가 없거나 아직 한 주가 지나지 않아 채점할 수 없습니다.</p>
         )}
         <div className="actions">
-          <Link className="btn main" style={{ display: "inline-flex", alignItems: "center" }} href={`/?me=${coin.ticker}#calc`}>AI 픽과 겨뤄 보기</Link>
+          <a className="btn main" href={`/?coin=${coin.ticker}#check`}>안 사고 적어 두기</a>
+          <a className="btn" href={`/?me=${coin.ticker}#calc`}>AI 픽과 겨뤄 보기</a>
         </div>
       </section>
       <section>
@@ -101,7 +101,7 @@ export default async function CoinPage({ params }: Props) {
           </table>
         </div>
         <div className="links">
-          {questions.map((q) => <a key={q.slug} href={genrankQuestion(q.slug)}>{questionOf(q.slug)!.label} 원본</a>)}
+          {questions.map((q) => <a key={q.slug} href={genrankQuestion(q.slug)}>GenRank.com {questionOf(q.slug)!.label} 답변</a>)}
         </div>
       </section>
     </>

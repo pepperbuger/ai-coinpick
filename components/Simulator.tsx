@@ -4,15 +4,18 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { drawCard } from "../lib/card";
 import { addDays } from "../lib/dates";
 import { dayLabel, signedPct, signedWon, trend, weekLabel, won } from "../lib/format";
+import { openWeek, scoredOn } from "../lib/ledger";
 import { unpackReturns, type QuestionPicks, type SitePayload } from "../lib/payload";
 import { SCORED_QUESTIONS, questionOf } from "../lib/questions";
 import { score, scoreCoins, tallyCoins, type ScoreResult } from "../lib/score";
-import { CONSENSUS_CHOICES, clampAmount, decodeState, encodeState, type SimState } from "../lib/share";
+import { CONSENSUS_CHOICES, decodeState, encodeState, type SimState } from "../lib/share";
 import { genrankBrand, genrankQuestion } from "../lib/site";
 import { SURFACES } from "../lib/surfaces";
 import { Chart, type Line } from "./Chart";
 import { CoinFinder } from "./CoinFinder";
+import { Amount, Choice } from "./fields";
 import { DataError, EmptyResult, LoadingResult, PendingResult, SkippedList } from "./states";
+import { useLedger } from "./useLedger";
 import { usePicks } from "./usePicks";
 
 type Ok = Extract<ScoreResult, { status: "ok" }>;
@@ -96,19 +99,12 @@ export function Simulator({ payload, initial, defaults }: { payload: SitePayload
         </div>
       )}
 
-      {!pending && <Duel ai={ai} mine={mine} state={state} names={names} onMine={(m) => update({ mine: m })} />}
+      {!pending && <Duel ai={ai} mine={mine} state={state} payload={payload} onMine={(m) => update({ mine: m })} />}
     </div>
   );
 }
 
 function Sentence({ state, weeks, update }: { state: SimState; weeks: string[]; update: (c: Partial<SimState>) => void }) {
-  const [amountText, setAmountText] = useState<string | null>(null);
-  const man = String(state.amount / 10_000);
-  const commit = () => {
-    const n = Number(amountText);
-    if (amountText !== null && n > 0) update({ amount: clampAmount(n * 10_000) });
-    setAmountText(null);
-  };
   const ai = state.surface === "consensus" ? String(state.consensusMin) : state.surface;
 
   return (
@@ -141,20 +137,7 @@ function Sentence({ state, weeks, update }: { state: SimState; weeks: string[]; 
         options={weeks.map((w) => [w, dayLabel(w)])}
         suffix="에"
       />{" "}
-      <span className="nowrap">
-        <input
-          className="amount"
-          inputMode="numeric"
-          aria-label="금액(만 원)"
-          value={amountText ?? man}
-          onChange={(e) => setAmountText(e.target.value.replace(/\D/g, "").slice(0, 7))}
-          onFocus={(e) => e.target.select()}
-          onBlur={commit}
-          onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-          style={{ width: `${Math.max(3, (amountText ?? man).length) + 1}ch` }}
-        />
-        만 원어치
-      </span>{" "}
+      <Amount value={state.amount} onChange={(amount) => update({ amount })} />{" "}
       사서{" "}
       <Choice
         label="방식"
@@ -163,21 +146,6 @@ function Sentence({ state, weeks, update }: { state: SimState; weeks: string[]; 
         options={[["hold", "그대로 들고 있었다면"], ["switch", "매주 새 픽으로 갈아탔다면"]]}
       />
     </p>
-  );
-}
-
-/** 문장 속 단어처럼 보이지만 실제로는 기본 select라 휴대폰·키보드·화면 낭독기에서 그대로 동작한다 */
-function Choice({ label, value, options, onChange, suffix }: { label: string; value: string; options: [string, string][]; onChange: (v: string) => void; suffix?: string }) {
-  return (
-    <span className="nowrap">
-      <span className="pick">
-        <span aria-hidden="true">{options.find(([v]) => v === value)?.[1]}</span>
-        <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)}>
-          {options.map(([v, text]) => <option key={v} value={v}>{text}</option>)}
-        </select>
-      </span>
-      {suffix}
-    </span>
   );
 }
 
@@ -195,7 +163,7 @@ function Headline({ ai, state }: { ai: Ok; state: SimState }) {
         {trend(gap) === "flat" ? "비트코인과 같습니다." : `AI 픽이 ${Math.abs(gap).toFixed(2)}%p ${gap > 0 ? "높습니다" : "낮습니다"}.`}
       </p>
       <p className="source">
-        <a href={genrankQuestion(state.question)}>GenRank.com</a> {weekLabel(state.startWeek)} 측정 · 업비트 {dayLabel(ai.endWeek)} 종가 ·{" "}
+        <a href={genrankQuestion(state.question)}>GenRank.com {questionOf(state.question)!.label}</a> {weekLabel(state.startWeek)} 측정 · 업비트 {dayLabel(ai.endWeek)} 종가 ·{" "}
         {ai.weeksHeld}주 보유 · 수수료 제외
       </p>
       <SkippedList skipped={ai.skipped} />
@@ -255,7 +223,8 @@ function verdictOf(ai: Ok, mine: Ok): string {
   return gap > 0 ? `내가 ${gap.toFixed(2)}%p 차이로 이겼습니다` : `AI가 ${(-gap).toFixed(2)}%p 차이로 이겼습니다`;
 }
 
-function Duel({ ai, mine, state, names, onMine }: { ai: ScoreResult | null; mine: ScoreResult | null; state: SimState; names: Record<string, string>; onMine: (m: string[]) => void }) {
+function Duel({ ai, mine, state, payload, onMine }: { ai: ScoreResult | null; mine: ScoreResult | null; state: SimState; payload: SitePayload; onMine: (m: string[]) => void }) {
+  const { names } = payload;
   const aiOk = ai?.status === "ok" ? ai : null;
   const mineOk = mine?.status === "ok" ? mine : null;
   const myNames = mineOk?.contributions.map((c) => names[c.ticker] ?? c.name).join(", ") ?? "";
@@ -263,7 +232,7 @@ function Duel({ ai, mine, state, names, onMine }: { ai: ScoreResult | null; mine
     <div className="duel wide">
       <h2>나 대 AI</h2>
       <p>내 코인 3개까지. 같은 날 같은 금액으로 사서 {state.rebalance ? "나는 그대로 들고, AI는 매주 갈아탑니다." : "그대로 들고 있습니다."}</p>
-      <CoinFinder names={names} mine={state.mine} onChange={onMine} />
+      <CoinFinder id="coin-search" label="내 코인 찾기" names={names} mine={state.mine} onChange={onMine} />
       {mine && <SkippedList skipped={mine.skipped} />}
       {mine?.status === "empty" && <p className="verdict">고른 코인이 모두 그 주에 상장 전이라 대결할 수 없습니다</p>}
       {mineOk && aiOk && (
@@ -273,9 +242,27 @@ function Duel({ ai, mine, state, names, onMine }: { ai: ScoreResult | null; mine
             <Side title="AI" detail={aiOk.contributions.map((c) => names[c.ticker] ?? c.name).join(", ")} result={aiOk} />
           </div>
           <p className="verdict" role="status">{verdictOf(aiOk, mineOk)}</p>
+          <Rematch state={state} payload={payload} />
         </>
       )}
       {aiOk && <ShareActions ai={aiOk} mine={mineOk} myNames={myNames} state={state} names={names} />}
+    </div>
+  );
+}
+
+/** 대결이 끝난 코인을 이번 주 종가로 장부에 적어 다음 주에 다시 채점한다 */
+function Rematch({ state, payload }: { state: SimState; payload: SitePayload }) {
+  const { notes, add } = useLedger(payload);
+  const [failed, setFailed] = useState(false);
+  const week = openWeek(payload);
+  const written = state.mine.every((t) => notes.some((n) => n.ticker === t && n.week === week));
+  if (written) return <p className="small">장부에 적었습니다. {dayLabel(scoredOn(week))}에 채점합니다. <a href="/#ledger">안 산 코인 장부 보기</a></p>;
+  return (
+    <div className="actions">
+      <button type="button" className="btn" onClick={() => setFailed(!add(...state.mine.map((ticker) => ({ ticker, week, amount: state.amount }))))}>
+        내 코인, 이번 주는 안 사고 장부에 적기
+      </button>
+      {failed && <span role="status" className="small">이 브라우저에서는 저장이 막혀 있어 적지 못했습니다</span>}
     </div>
   );
 }

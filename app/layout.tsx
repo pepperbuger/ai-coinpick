@@ -7,6 +7,7 @@ import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Late } from "../components/Late";
 import { lastWeek, meta } from "../lib/data";
 import { dayLabel, weekLabel } from "../lib/format";
 import { SCORED_QUESTIONS } from "../lib/questions";
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: `${SITE_NAME}: AI가 부른 코인, 그때 샀으면 지금 얼마일까`, template: `%s | ${SITE_NAME}` },
   description:
-    "ChatGPT, Claude, Gemini, 구글, 네이버 AI가 유망하다고 부른 코인을 그 주에 샀다면 지금 몇 %인지 업비트 종가로 채점합니다. 내 코인과도 겨뤄 보세요.",
+    "AI가 뽑은 유망 코인 글을 보고 살까 말까 할 때 여는 성적표. AI 6곳이 부른 코인을 그 주에 샀다면 지금 몇 %인지 업비트 종가로 채점하고, 안 사고 적어 두면 다음 주에 지킨 돈을 알려 줍니다.",
   openGraph: { type: "website", locale: "ko_KR", siteName: SITE_NAME },
   twitter: { card: "summary_large_image" },
 };
@@ -39,7 +40,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             </nav>
           </div>
         </header>
-        <main className="wrap">{children}</main>
+        <main className="wrap"><Late lastWeek={lastWeek} />{children}</main>
         <footer>
           <div className="wrap">
             <p><strong>출처: <a href={genrankHome}>GenRank.com</a></strong> · 시세: <a href="https://upbit.com">업비트</a></p>

@@ -7,3 +7,4 @@ const GENRANK = "https://www.genrank.com";
 export const genrankHome = `${GENRANK}/ko-kr`;
 export const genrankQuestion = (slug: string) => `${GENRANK}/ko-kr/q/${slug}`;
 export const genrankBrand = (slug: string) => `${GENRANK}/ko-kr/e/${encodeURIComponent(slug)}`;
+export const genrankCategory = `${GENRANK}/ko-kr/c/digital-crypto`;

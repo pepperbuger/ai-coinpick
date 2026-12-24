@@ -2,6 +2,7 @@ import marketsJson from "../data/markets.json";
 import metaJson from "../data/meta.json";
 import picksJson from "../data/picks.json";
 import returnsJson from "../data/returns.json";
+import { packCalls } from "./ledger";
 import { packReturns, type SitePayload } from "./payload";
 import { SCORED_QUESTIONS } from "./questions";
 import { CONSENSUS_MIN } from "./score";
@@ -51,6 +52,7 @@ export const coins: CoinProfile[] = (() => {
 export const payload: SitePayload = {
   weeks,
   ...packReturns(returns),
+  calls: packCalls(picks, weeks),
   names: markets,
   slugs: Object.fromEntries(coins.flatMap((c) => (c.genrankSlug ? [[c.ticker, c.genrankSlug]] : []))),
 };

@@ -1,11 +1,13 @@
 import { coinName, picks, returns, weeks } from "../lib/data";
-import { agreementGap, longestTop, surfaceRanking } from "../lib/findings";
+import { riseRate, stubbornCalls, surfaceRanking } from "../lib/findings";
 import { dayLabel, signedPct, trend, weekLabel } from "../lib/format";
 import { SCORED_QUESTIONS, questionOf } from "../lib/questions";
+import { CONSENSUS_MIN } from "../lib/score";
 import { genrankBrand, genrankQuestion } from "../lib/site";
 import { surfaceName } from "../lib/surfaces";
 
 const slugs = SCORED_QUESTIONS.map((q) => q.slug);
+const rate = ({ count, rose }: { count: number; rose: number }) => Math.round((rose / count) * 100);
 const Pct = ({ n }: { n: number }) => <span className={`num ${trend(n)}`}>{signedPct(n)}</span>;
 
 function Sources({ questions, from, to }: { questions: string[]; from: string; to: string }) {
@@ -13,7 +15,7 @@ function Sources({ questions, from, to }: { questions: string[]; from: string; t
     <>
       <p className="source">근거: GenRank.com {weekLabel(from)}~{weekLabel(to)} 측정</p>
       <div className="links">
-        {questions.map((q) => <a key={q} href={genrankQuestion(q)}>{questionOf(q)!.label} 원본</a>)}
+        {questions.map((q) => <a key={q} href={genrankQuestion(q)}>GenRank.com {questionOf(q)!.label} 답변</a>)}
       </div>
     </>
   );
@@ -21,8 +23,8 @@ function Sources({ questions, from, to }: { questions: string[]; from: string; t
 
 /** 빌드할 때마다 data/*.json에서 다시 계산하는 발견 3개 */
 export function Findings() {
-  const gap = agreementGap(picks, returns, slugs);
-  const top = longestTop(picks, returns, slugs);
+  const rise = riseRate(picks, returns, slugs);
+  const stubborn = stubbornCalls(picks, returns, slugs, 10);
   const ranking = surfaceRanking(picks, returns, slugs);
   const [first, last] = [ranking[0], ranking.at(-1)];
   const scoredWeeks = weeks.filter((w) => returns.some((r) => r.week === w));
@@ -33,29 +35,31 @@ export function Findings() {
       <h2>AI 답변과 시세를 겹쳐 보니</h2>
       <p className="mute">질문 {slugs.length}개의 답변 전체를 매주 다시 계산합니다.</p>
       <div className="news">
-        {gap && (
+        {rise && (
           <article>
-            <h3>
-              {gap.all.meanPct > gap.single.meanPct ? "6곳이 다 부른 코인이 한 곳만 부른 코인보다 나았다" : "6곳이 다 부른 코인이 한 곳만 부른 코인보다 못했다"}
-            </h3>
+            <h3>6곳이 다 불러도 다음 주에 오른 건 {rate(rise.all)}%, 업비트 아무 코인이나 {rate(rise.market)}%</h3>
             <p>
-              6곳이 모두 부른 코인은 다음 한 주 평균 <Pct n={gap.all.meanPct} />({gap.all.count}건), 딱 한 곳만 부른 코인은{" "}
-              <Pct n={gap.single.meanPct} />({gap.single.count}건)였습니다.
+              AI 6곳이 모두 부른 코인은 {rise.all.count}번 중 {rise.all.rose}번 올랐습니다. 같은 주 업비트 원화마켓 코인 전체는{" "}
+              {rise.market.count.toLocaleString("ko-KR")}번 중 {rise.market.rose}번입니다.
+              {Math.abs(rate(rise.all) - rate(rise.market)) <= 5 && " 다 같이 불렀다는 사실만으로는 구별되지 않았습니다."}
             </p>
-            <Sources questions={gap.questions} from={gap.weeks[0]!} to={gap.weeks.at(-1)!} />
+            <Sources questions={rise.questions} from={rise.weeks[0]!} to={rise.weeks.at(-1)!} />
           </article>
         )}
-        {top && (
+        {stubborn && (
           <article>
-            <h3>{top.weeks}주 내내 가장 많은 AI가 부른 {coinName(top.ticker)}, 수익률은 {signedPct(top.returnPct)}</h3>
+            <h3>한 주에 {stubborn.dropPct}% 넘게 빠져도 {stubborn.drops}번 중 {stubborn.again}번은 다음 주에 또 불렀다</h3>
             <p>
-              {questionOf(top.question)!.label} 질문에서 매주 가장 많은 AI가 부른 코인은{" "}
-              {top.genrankSlug ? <a href={genrankBrand(top.genrankSlug)}>{coinName(top.ticker)}</a> : coinName(top.ticker)}입니다. {dayLabel(top.fromWeek)}부터{" "}
-              {dayLabel(top.pricedTo)}까지 <Pct n={top.returnPct} />, 같은 기간 비트코인은 <Pct n={top.bitcoinPct} />였습니다.
-              {top.tiedWith.length > 0 &&
-                ` ${top.tiedWith.map((t) => `${coinName(t.ticker)}(${questionOf(t.question)!.label})`).join(", ")}도 ${top.weeks}주 내내 같은 자리였습니다.`}
+              AI {CONSENSUS_MIN}곳 이상이 부른 코인이 크게 빠진 다음 주, 같은 질문의 답입니다. 그만큼 빠지지 않았을 때는 {stubborn.calm.count}번 중 {stubborn.calm.again}번 또 불렀습니다.
+              {stubborn.worst && (
+                <>
+                  {" "}가장 크게 빠지고도 또 불린 코인은{" "}
+                  {stubborn.worst.genrankSlug ? <a href={genrankBrand(stubborn.worst.genrankSlug)}>{coinName(stubborn.worst.ticker)}</a> : coinName(stubborn.worst.ticker)}
+                  ({dayLabel(stubborn.worst.week)}부터 한 주 <Pct n={stubborn.worst.pct} />, 부른 AI {stubborn.worst.before}곳에서 {stubborn.worst.after}곳)입니다.
+                </>
+              )}
             </p>
-            <Sources questions={[top.question, ...top.tiedWith.map((t) => t.question)]} from={top.fromWeek} to={top.toWeek} />
+            <Sources questions={stubborn.questions} from={stubborn.weeks[0]!} to={stubborn.weeks.at(-1)!} />
           </article>
         )}
         {first && last && first !== last && (

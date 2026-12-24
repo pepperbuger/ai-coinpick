@@ -1,5 +1,4 @@
-import { addDays } from "./dates";
-import { chosenCoins, coinKey, tallyCoins } from "./score";
+import { CONSENSUS_MIN, chosenCoins, tallyCoins } from "./score";
 import { SURFACES } from "./surfaces";
 import type { Pick, SurfaceId, WeeklyReturn } from "./types";
 
@@ -12,96 +11,88 @@ function index(picks: Pick[], returns: WeeklyReturn[]) {
   };
 }
 
-export type AgreementGap = {
-  all: { count: number; meanPct: number };
-  single: { count: number; meanPct: number };
+export type RiseRate = {
+  all: { count: number; rose: number };
+  market: { count: number; rose: number };
   weeks: string[];
   questions: string[];
 };
 
-/** 6곳이 모두 부른 코인과 한 곳만 부른 코인의 다음 한 주 수익률. 같은 질문·같은 주에 둘 다 있을 때만 센다 */
-export function agreementGap(picks: Pick[], returns: WeeklyReturn[], questions: string[]): AgreementGap | null {
+/** 6곳이 모두 부른 코인이 한 주 뒤 오른 비율과, 같은 주 업비트 전체 코인의 비율. 여러 질문에 나와도 한 주에 한 번만 센다 */
+export function riseRate(picks: Pick[], returns: WeeklyReturn[], questions: string[]): RiseRate | null {
   const { pctOf, weeks } = index(picks, returns);
-  const all: number[] = [];
-  const single: number[] = [];
+  const pctByCall = new Map<string, number>();
   const usedWeeks = new Set<string>();
   const usedQuestions = new Set<string>();
   for (const question of questions) {
     for (const week of weeks) {
-      const tally = tallyCoins(picks, question, week);
-      const pcts = (n: number) =>
-        tally.filter((t) => t.surfaces.length === n).flatMap((t) => pctOf.get(`${t.coin.ticker}|${week}`) ?? []);
-      const [a, s] = [pcts(SURFACES.length), pcts(1)];
-      if (a.length === 0 || s.length === 0) continue;
-      all.push(...a);
-      single.push(...s);
-      usedWeeks.add(week);
-      usedQuestions.add(question);
+      for (const { coin, surfaces } of tallyCoins(picks, question, week)) {
+        const key = `${coin.ticker}|${week}`;
+        const pct = pctOf.get(key);
+        if (surfaces.length < SURFACES.length || pct === undefined) continue;
+        pctByCall.set(key, pct);
+        usedWeeks.add(week);
+        usedQuestions.add(question);
+      }
     }
   }
-  if (all.length === 0) return null;
+  if (pctByCall.size === 0) return null;
+  const count = (pcts: number[]) => ({ count: pcts.length, rose: pcts.filter((p) => p > 0).length });
   return {
-    all: { count: all.length, meanPct: mean(all) },
-    single: { count: single.length, meanPct: mean(single) },
+    all: count([...pctByCall.values()]),
+    market: count(returns.filter((r) => usedWeeks.has(r.week)).map((r) => r.weeklyReturnPct)),
     weeks: [...usedWeeks].sort(),
     questions: [...usedQuestions],
   };
 }
 
-export type LongestTop = {
-  question: string;
-  ticker: string;
-  name: string;
-  genrankSlug: string | null;
-  weeks: number;
-  fromWeek: string;
-  toWeek: string;
-  /** 수익률을 잰 마지막 일요일 */
-  pricedTo: string;
-  returnPct: number;
-  bitcoinPct: number;
-  /** 똑같이 오래 이어진 다른 질문의 코인 */
-  tiedWith: { question: string; ticker: string }[];
+export type StubbornCalls = {
+  /** 여러 AI가 부른 뒤 한 주에 dropPct% 넘게 빠진 횟수 */
+  drops: number;
+  /** 그중 다음 주에도 같은 질문에서 여러 AI가 또 부른 횟수 */
+  again: number;
+  /** 견줄 기준: 그만큼 빠지지 않은 코인은 얼마나 또 불렸나 */
+  calm: { count: number; again: number };
+  dropPct: number;
+  /** 또 불린 것 중 가장 크게 빠진 코인 */
+  worst: { ticker: string; genrankSlug: string | null; question: string; week: string; pct: number; before: number; after: number } | null;
+  weeks: string[];
+  questions: string[];
 };
 
-/**
- * 한 질문에서 매주 가장 많은 AI가 부른 코인(같으면 앞에서 부른 코인)을 골라, 가장 오래 이어진 것을 찾는다.
- * 기간이 같으면 비트코인과 차이가 큰 쪽을 앞세우고 나머지는 tiedWith에 남긴다.
- */
-export function longestTop(picks: Pick[], returns: WeeklyReturn[], questions: string[]): LongestTop | null {
+/** AI 여럿이 부른 코인이 크게 빠졌을 때, 다음 주 답에서 빠졌는지 그대로 남았는지 */
+export function stubbornCalls(picks: Pick[], returns: WeeklyReturn[], questions: string[], dropPct: number): StubbornCalls | null {
   const { pctOf, weeks } = index(picks, returns);
-  const grow = (ticker: string, run: string[]) =>
-    (run.reduce((v, w) => v * (1 + (pctOf.get(`${ticker}|${w}`) ?? 0) / 100), 1) - 1) * 100;
-
-  const runs: LongestTop[] = [];
+  const calm = { count: 0, again: 0 };
+  let [drops, again] = [0, 0];
+  let worst: StubbornCalls["worst"] = null;
+  const usedWeeks = new Set<string>();
+  const usedQuestions = new Set<string>();
   for (const question of questions) {
-    let run: { key: string; weeks: string[] } | null = null;
-    for (const week of weeks) {
-      const top = tallyCoins(picks, question, week)[0]?.coin;
-      const key = top ? coinKey(top) : "";
-      run = run && run.key === key ? { key, weeks: [...run.weeks, week] } : { key, weeks: [week] };
-      const priced = run.weeks.filter((w) => pctOf.has(`${top?.ticker}|${w}`));
-      if (!top?.ticker || priced.length === 0) continue;
-      runs.push({
-        question,
-        ticker: top.ticker,
-        name: top.name,
-        genrankSlug: top.genrankSlug,
-        weeks: run.weeks.length,
-        fromWeek: run.weeks[0]!,
-        toWeek: week,
-        pricedTo: addDays(priced.at(-1)!, 7),
-        returnPct: grow(top.ticker, priced),
-        bitcoinPct: grow("BTC", priced),
-        tiedWith: [],
-      });
-    }
+    weeks.slice(0, -1).forEach((week, i) => {
+      const nextWeek = weeks[i + 1]!;
+      const next = new Map(tallyCoins(picks, question, nextWeek).map((t) => [t.coin.ticker, t.surfaces.length]));
+      for (const { coin, surfaces } of tallyCoins(picks, question, week)) {
+        const pct = pctOf.get(`${coin.ticker}|${week}`);
+        if (!coin.ticker || surfaces.length < CONSENSUS_MIN || pct === undefined) continue;
+        const after = next.get(coin.ticker) ?? 0;
+        if (pct > -dropPct) {
+          calm.count++;
+          if (after >= CONSENSUS_MIN) calm.again++;
+          continue;
+        }
+        drops++;
+        usedWeeks.add(week).add(nextWeek);
+        usedQuestions.add(question);
+        if (after < CONSENSUS_MIN) continue;
+        again++;
+        if (!worst || pct < worst.pct) {
+          worst = { ticker: coin.ticker, genrankSlug: coin.genrankSlug, question, week, pct, before: surfaces.length, after };
+        }
+      }
+    });
   }
-  const gap = (r: LongestTop) => Math.abs(r.returnPct - r.bitcoinPct);
-  const [best, ...rest] = runs.sort((a, b) => b.weeks - a.weeks || gap(b) - gap(a));
-  if (!best) return null;
-  const tiedWith = rest.filter((r) => r.weeks === best.weeks).map(({ question, ticker }) => ({ question, ticker }));
-  return { ...best, tiedWith };
+  return drops > 0 ? { drops, again, calm, dropPct, worst, weeks: [...usedWeeks].sort(), questions: [...usedQuestions] } : null;
 }
 
 export type SurfaceScore = { surface: SurfaceId; meanPct: number; samples: number };

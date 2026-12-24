@@ -48,7 +48,7 @@ export default async function QuestionPage({ params }: Props) {
 
       <section>
         <h2>주마다 같이 부른 코인</h2>
-        <p className="mute">AI {CONSENSUS_MIN}곳 이상이 부른 코인과, 같은 금액씩 사서 한 주 뒤 수익률</p>
+        <p className="mute">AI {CONSENSUS_MIN}곳 이상이 부른 코인과, 같은 금액씩 사서 한 주 뒤 수익률. 코인 이름을 누르면 GenRank.com 기록이 열립니다.</p>
         <div className="scroll" style={{ marginTop: 14 }}>
           <table>
             <thead><tr><th>측정 주</th><th>코인(부른 AI 수)</th><th className="r">한 주 뒤</th></tr></thead>
@@ -98,6 +98,7 @@ export default async function QuestionPage({ params }: Props) {
             ))}
           </tbody>
         </table>
+        <p className="source"><a href={genrankQuestion(slug)}>GenRank.com {q.label} 답변</a> {weekLabel(firstWeek)}~{weekLabel(weeks.at(-1)!)} 측정 · 시세: 업비트 종가</p>
       </section>
     </>
   );

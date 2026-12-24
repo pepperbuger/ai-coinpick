@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { agreementGap, longestTop, surfaceRanking } from "../lib/findings";
+import { riseRate, stubbornCalls, surfaceRanking } from "../lib/findings";
 import type { Pick, SurfaceId, WeeklyReturn } from "../lib/types";
 
 const W1 = "2026-10-25";
@@ -14,35 +14,31 @@ const returns: WeeklyReturn[] = [
   { ticker: "SOL", week: W1, weeklyReturnPct: -20 }, { ticker: "SOL", week: W2, weeklyReturnPct: 0 },
 ];
 
-test("6곳이 모두 부른 코인과 한 곳만 부른 코인의 다음 주 평균을, 둘 다 있는 주끼리만 비교한다", () => {
+test("6곳이 모두 부른 코인이 한 주 뒤 오른 비율을, 같은 주 업비트 전체 코인과 견준다", () => {
   const picks = [
-    ...ALL.map((s) => pick(W1, s, "ETH", ...(s === "claude" ? ["SOL"] : []))),
-    ...ALL.map((s) => pick(W2, s, "ETH")), // 한 곳만 부른 코인이 없는 주는 뺀다
+    ...ALL.map((s) => pick(W1, s, "ETH")),
+    ...ALL.map((s) => ({ ...pick(W1, s, "ETH"), question: "q2" })), // 두 질문에서 불러도 한 번
+    ...ALL.slice(1).map((s) => pick(W2, s, "SOL")), // 5곳만 부른 주는 뺀다
   ];
-  assert.deepEqual(agreementGap(picks, returns, ["q"]), {
-    all: { count: 1, meanPct: 10 }, single: { count: 1, meanPct: -20 }, weeks: [W1], questions: ["q"],
+  assert.deepEqual(riseRate(picks, returns, ["q", "q2"]), {
+    all: { count: 1, rose: 1 }, market: { count: 3, rose: 1 }, weeks: [W1], questions: ["q", "q2"],
   });
+  assert.equal(riseRate([], returns, ["q"]), null);
 });
 
-test("가장 여러 주 연속으로 제일 많은 AI가 부른 코인과 그 기간 수익률을 찾는다", () => {
+test("3곳 이상이 부른 코인이 크게 빠진 뒤에도 같은 질문에서 다시 불렸는지 센다", () => {
+  const three = ALL.slice(0, 3);
   const picks = [
-    pick(W1, "claude", "ETH", "SOL"), pick(W1, "gemini", "ETH"),
-    pick(W2, "claude", "SOL", "ETH"), pick(W2, "gemini", "ETH"),
+    ...three.map((s) => pick(W1, s, "SOL", "ETH")),
+    ...three.map((s) => pick(W2, s, "SOL")),
   ];
-  const r = longestTop(picks, returns, ["q"])!;
-  assert.equal(r.ticker, "ETH");
-  assert.equal(r.weeks, 2);
-  assert.equal(r.fromWeek, W1);
-  assert.equal(r.toWeek, W2);
-  assert.ok(Math.abs(r.returnPct - 21) < 1e-9);
-  assert.ok(Math.abs(r.bitcoinPct - 10) < 1e-9);
-  assert.deepEqual(r.tiedWith, []);
-
-  // 다른 질문에서 똑같이 오래 이어진 코인은 함께 알려 준다
-  const other = [pick(W1, "claude", "SOL"), pick(W2, "claude", "SOL")].map((p) => ({ ...p, question: "q2" }));
-  const tied = longestTop([...picks, ...other], returns, ["q", "q2"])!;
-  assert.equal(tied.ticker, "SOL");
-  assert.deepEqual(tied.tiedWith, [{ question: "q", ticker: "ETH" }]);
+  // SOL은 20% 빠졌는데 또 불렸고, ETH는 올랐으므로 견줄 기준(calm)으로 센다. W2는 다음 주 답이 없다
+  assert.deepEqual(stubbornCalls(picks, returns, ["q"], 10), {
+    drops: 1, again: 1, calm: { count: 1, again: 0 }, dropPct: 10,
+    worst: { ticker: "SOL", genrankSlug: "SOL", question: "q", week: W1, pct: -20, before: 3, after: 3 },
+    weeks: [W1, W2], questions: ["q"],
+  });
+  assert.equal(stubbornCalls(picks, returns, ["q"], 30), null);
 });
 
 test("AI별로 매주 픽을 같은 금액씩 산 주간 수익률을 평균해 순위를 매기고, 살 코인이 없는 주는 뺀다", () => {

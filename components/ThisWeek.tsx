@@ -11,7 +11,7 @@ export function ThisWeek() {
   return (
     <section>
       <h2>이번 주 답안지, 채점은 {dayLabel(addDays(lastWeek, 8))}</h2>
-      <p className="mute">{weekLabel(lastWeek)}에 AI {CONSENSUS_MIN}곳 이상이 같이 부른 코인. 괄호는 부른 AI 수입니다.</p>
+      <p className="mute">{weekLabel(lastWeek)}에 AI {CONSENSUS_MIN}곳 이상이 같이 부른 코인. 괄호는 부른 AI 수이고, 질문과 코인 이름을 누르면 GenRank.com 원본이 열립니다.</p>
       <div className="scroll" style={{ marginTop: 14 }}>
         <table>
           <tbody>

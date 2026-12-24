@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { dayLabel, signedPct, won } from "../lib/format";
+import { dayLabel, shortDate, signedPct, won } from "../lib/format";
 
 export type Line = { id: string; name: string; values: number[]; style: "solid" | "dashed" | "dotted" };
 
@@ -145,5 +145,3 @@ function spread(items: { name: string; y: number }[]) {
   if (overflow > 0) sorted.forEach((item) => (item.y -= overflow));
   return sorted;
 }
-
-const shortDate = (d: string) => `${Number(d.slice(5, 7))}.${Number(d.slice(8))}`;

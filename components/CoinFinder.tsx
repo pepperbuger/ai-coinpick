@@ -5,9 +5,21 @@ import { MAX_MINE } from "../lib/share";
 
 const QUICK = ["BTC", "XRP", "ETH", "DOGE"];
 
-export function CoinFinder({ names, mine, onChange }: { names: Record<string, string>; mine: string[]; onChange: (mine: string[]) => void }) {
+type Props = {
+  id: string;
+  label: string;
+  names: Record<string, string>;
+  mine: string[];
+  onChange: (mine: string[]) => void;
+  /** 검색 없이 바로 고르는 코인 */
+  quick?: string[];
+  /** 하나만 고른다. 새로 고르면 앞의 것과 바뀐다 */
+  single?: boolean;
+};
+
+export function CoinFinder({ id, label, names, mine, onChange, quick = QUICK, single = false }: Props) {
   const [query, setQuery] = useState("");
-  const full = mine.length >= MAX_MINE;
+  const full = !single && mine.length >= MAX_MINE;
   const q = query.trim().toLowerCase().replaceAll(" ", "");
   const rank = (ticker: string, name: string) =>
     ticker.toLowerCase() === q || name === q ? 0 : ticker.toLowerCase().startsWith(q) || name.startsWith(q) ? 1 : 2;
@@ -18,16 +30,16 @@ export function CoinFinder({ names, mine, onChange }: { names: Record<string, st
         .slice(0, 5)
     : [];
   const add = (ticker: string) => {
-    onChange([...mine, ticker]);
+    onChange(single ? [ticker] : [...mine, ticker]);
     setQuery("");
   };
 
   return (
     <>
       <div className="finder">
-        <label className="sr" htmlFor="coin-search">내 코인 찾기</label>
+        <label className="sr" htmlFor={id}>{label}</label>
         <input
-          id="coin-search"
+          id={id}
           type="search"
           autoComplete="off"
           placeholder={full ? "3개를 다 골랐습니다" : "코인 이름이나 티커 (예: 도지, XRP)"}
@@ -53,13 +65,16 @@ export function CoinFinder({ names, mine, onChange }: { names: Record<string, st
         )}
       </div>
       <div className="chips">
-        {mine.map((t) => (
+        {single && [...new Set([...quick, ...mine])].map((t) => (
+          <button key={t} type="button" className={`chip ${mine.includes(t) ? "on" : ""}`} aria-pressed={mine.includes(t)} onClick={() => add(t)}>{names[t]}</button>
+        ))}
+        {!single && mine.map((t) => (
           <button key={t} type="button" className="chip on" onClick={() => onChange(mine.filter((m) => m !== t))} aria-label={`${names[t]} 빼기`}>
             {names[t]} ×
           </button>
         ))}
-        {!full &&
-          QUICK.filter((t) => !mine.includes(t) && names[t]).map((t) => (
+        {!single && !full &&
+          quick.filter((t) => !mine.includes(t) && names[t]).map((t) => (
             <button key={t} type="button" className="chip" onClick={() => add(t)}>
               + {names[t]}
             </button>
