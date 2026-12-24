@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { STORAGE_BLOCKED } from "../lib/copy";
 import { dayLabel, shortDate, trend, weekRange, won } from "../lib/format";
 import { holdRounds, keptAfter, receiptOf, rowText, type Receipt } from "../lib/hold";
 import { moneyLabel, openWeek, scoredOn } from "../lib/ledger";
 import type { SitePayload } from "../lib/payload";
 import { drawReceipt } from "../lib/receipt";
-import { genrankBrand, genrankHome } from "../lib/site";
+import { genrankBrand, genrankCategory } from "../lib/site";
 import { SURFACES } from "../lib/surfaces";
 import { CoinFinder } from "./CoinFinder";
 
@@ -129,6 +130,8 @@ export function Hold({ payload, ticker, popular, onTicker, onWrite, written, chi
         </div>
         <div className="slot" aria-hidden="true" />
 
+        <noscript><p className="stage-note">자바스크립트가 꺼져 있어 단추를 누를 수 없습니다. 아래 주별 기록과 질문별 성적은 그대로 볼 수 있습니다.</p></noscript>
+
         {!receipt && rounds.length > 0 && (
           <>
             <ul className="callers" aria-label="이 주에 부른 AI">
@@ -207,7 +210,7 @@ function Paper({ receipt, name, payload }: { receipt: Receipt; name: string; pay
         <div className="paper-result"><dt>{receipt.result.label}</dt><dd>{receipt.result.value}</dd></div>
       </dl>
       <p className="paper-foot">
-        출처: <a href={slug ? genrankBrand(slug) : genrankHome}>GenRank.com{slug && ` ${name}`}</a> {weekRange(receipt.rows[0]!.week, receipt.rows.at(-1)!.week)} 측정
+        출처: <a href={slug ? genrankBrand(slug) : genrankCategory}>GenRank.com {slug ? name : "암호화폐"}</a> {weekRange(receipt.rows[0]!.week, receipt.rows.at(-1)!.week)} 측정
         <br />시세: 업비트 종가 · 투자 권유 아님
       </p>
     </div>
@@ -243,7 +246,7 @@ function Done({ receipt, name, open, measured, onAgain, onWrite, written }: { re
       {written ? (
         <p className="done-next">이번 주 {name}, 장부에 적었습니다. {dayLabel(scoredOn(open))} 월요일에 채점합니다. <a href="#ledger">장부 보기</a></p>
       ) : (
-        <button type="button" className="key" onClick={() => { if (!onWrite()) setMessage("이 브라우저에서는 저장이 막혀 있어 적지 못했습니다"); }}>
+        <button type="button" className="key" onClick={() => { if (!onWrite()) setMessage(STORAGE_BLOCKED); }}>
           <strong>이번 주는 진짜로 참기</strong><span>{dayLabel(open)} 종가로 적고 {dayLabel(scoredOn(open))}에 채점</span>
         </button>
       )}

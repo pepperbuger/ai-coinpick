@@ -213,7 +213,7 @@ a.btn { text-decoration: none; }
 .wait { height: 3px; background: var(--hair); overflow: hidden; margin-top: 18px; }
 .wait::after { content: ""; display: block; width: 35%; height: 100%; background: var(--ink); animation: wait 1.2s linear infinite; }
 @keyframes wait { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
-@media (prefers-reduced-motion: reduce) { .wait::after { animation: none; width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .wait::after { animation: none; width: 100%; } .paper li { animation: none !important; } }
 
 /* 기사 */
 .news { display: grid; gap: 24px; margin-top: 16px; }
@@ -226,6 +226,9 @@ a.btn { text-decoration: none; }
 .coin-list li { break-inside: avoid; border-bottom: 1px solid var(--hair); }
 .coin-list a { display: flex; justify-content: space-between; gap: 8px; padding: 9px 0; text-decoration: none; }
 .coin-list a:hover { text-decoration: underline; }
+.samples { display: grid; gap: 26px; margin-top: 20px; }
+.samples figcaption { font-weight: 600; margin-bottom: 8px; }
+.samples .late { margin-top: 0; }
 .prose { max-width: 42em; }
 .prose p, .prose ul { margin-top: 12px; }
 .prose li { padding-left: 1em; text-indent: -1em; margin-top: 8px; }
@@ -248,6 +251,7 @@ footer p + p { margin-top: 6px; }
   .hold-text > p { margin-top: 16px; }
   .hold .chips { margin-top: 22px; }
   .stage { margin: 0; padding: 24px 28px 14px; }
+  .samples { grid-template-columns: 1fr 1fr; gap: 32px 40px; align-items: start; }
   .stage-window { height: 262px; }
   .callers { font-size: 13px; }
   .strip-plot { height: 110px; }

@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { STORAGE_BLOCKED } from "../lib/copy";
 import { dayLabel, shortDate, signedPct, trend, weekLabel, won } from "../lib/format";
 import { calendarFile, coinRecord, ledgerLine, moneyLabel, openWeek, savedMoney, scoredOn, settle, type CoinRecord, type Note } from "../lib/ledger";
 import type { SitePayload } from "../lib/payload";
-import { SITE_URL, genrankBrand, genrankHome } from "../lib/site";
+import { SITE_URL, genrankBrand, genrankCategory } from "../lib/site";
 import { SURFACES, surfaceName } from "../lib/surfaces";
 import { Amount, Choice } from "./fields";
 import { Hold } from "./Hold";
@@ -38,7 +39,7 @@ export function Front({ payload, popular, title, fact }: Props) {
   const chosenWeek = weekChoices.includes(week) ? week : open;
   const write = () => {
     const ok = add({ ticker, week: chosenWeek, amount });
-    setMessage(ok ? `${names[ticker]}, 장부에 적었습니다` : "이 브라우저에서는 저장이 막혀 있어 적지 못했습니다");
+    setMessage(ok ? `${names[ticker]}, 장부에 적었습니다` : STORAGE_BLOCKED);
   };
 
   return (
@@ -105,7 +106,7 @@ function Record({ ticker, record, payload }: { ticker: string; record: CoinRecor
         </p>
       )}
       <p className="source">
-        <a href={slug ? genrankBrand(slug) : genrankHome}>GenRank.com{slug && ` ${name}`}</a> {weekLabel(now.week)} 측정까지 · 업비트 종가
+        <a href={slug ? genrankBrand(slug) : genrankCategory}>GenRank.com {slug ? name : "암호화폐"}</a> {weekLabel(now.week)} 측정까지 · 업비트 종가
         {slug && <> · <a href={`/coin/${ticker}`}>누가 언제 불렀나</a></>}
       </p>
     </div>
@@ -163,7 +164,7 @@ function Book({ notes, payload, example, onRemove }: { notes: Note[]; payload: S
         </>
       )}
       <p className="source">
-        장부는 이 기기에만 저장되고 서버로 보내지 않습니다. 부른 AI 수: <a href={genrankHome}>GenRank.com</a> {weekLabel(payload.weeks.at(-1)!)} 측정 · 시세: 업비트 종가
+        장부는 이 기기에만 저장되고 서버로 보내지 않습니다. 부른 AI 수: <a href={genrankCategory}>GenRank.com 암호화폐</a> {weekLabel(payload.weeks.at(-1)!)} 측정 · 시세: 업비트 종가
       </p>
     </section>
   );

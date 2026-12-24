@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { NoticeSamples } from "../../components/NoticeSamples";
 import { firstWeek, lastWeek, meta, weeks } from "../../lib/data";
+import { addDays } from "../../lib/dates";
 import { dayLabel, weekLabel } from "../../lib/format";
 import { QUESTIONS } from "../../lib/questions";
 import { CONSENSUS_MIN } from "../../lib/score";
@@ -59,6 +61,11 @@ export default function About() {
         <div className="prose">
           <p>매주 월요일 오전 9시 이후 새 답변과 종가를 받아 다시 계산합니다. 마지막 갱신은 {meta.updatedAt.slice(0, 10)}입니다.</p>
         </div>
+      </section>
+      <section id="notices">
+        <h2>안 될 때 이렇게 알립니다</h2>
+        <p className="mute">문제가 생기면 그 자리에 뜨는 안내입니다. 아래는 견본이라 단추가 눌리지 않습니다.</p>
+        <NoticeSamples lastWeek={lastWeek} scoredOn={addDays(lastWeek, 7)} />
       </section>
     </>
   );

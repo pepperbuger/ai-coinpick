@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { STORAGE_BLOCKED } from "../lib/copy";
 import { drawCard } from "../lib/card";
 import { addDays } from "../lib/dates";
 import { dayLabel, signedPct, signedWon, trend, weekLabel, won } from "../lib/format";
@@ -262,7 +263,7 @@ function Rematch({ state, payload }: { state: SimState; payload: SitePayload }) 
       <button type="button" className="btn" onClick={() => setFailed(!add(...state.mine.map((ticker) => ({ ticker, week, amount: state.amount }))))}>
         내 코인, 이번 주는 안 사고 장부에 적기
       </button>
-      {failed && <span role="status" className="small">이 브라우저에서는 저장이 막혀 있어 적지 못했습니다</span>}
+      {failed && <span role="status" className="small">{STORAGE_BLOCKED}</span>}
     </div>
   );
 }

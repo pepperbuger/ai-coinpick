@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { coinDescription } from "../../../lib/copy";
 import { coins, returns, weeks } from "../../../lib/data";
 import { dayLabel, signedPct, trend, weekLabel } from "../../../lib/format";
 import { SCORED_QUESTIONS, questionOf } from "../../../lib/questions";
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { coin, since, result } = found;
   return {
     title: `${coin.name}(${coin.ticker}), AI가 부른 기록과 수익률`,
-    description: `AI가 ${coin.name}을(를) 처음 부른 ${dayLabel(since)} 이후 ${weeks.length}주 동안 답변에 ${coin.mentions.length}회 나왔습니다.${result ? ` 그때 샀다면 ${signedPct(result.returnPct)}.` : ""}`,
+    description: coinDescription({ name: coin.name, since, mentions: coin.mentions.length, weeks, returnPct: result?.returnPct ?? null }),
     alternates: { canonical: `/coin/${coin.ticker}` },
   };
 }
@@ -58,7 +59,7 @@ export default async function CoinPage({ params }: Props) {
             <p className="result-note">
               같은 기간 비트코인은 <span className={`num ${trend(result.bitcoin.returnPct)}`}>{signedPct(result.bitcoin.returnPct)}</span>
             </p>
-            <p className="source">GenRank.com {weekLabel(since)} 측정 · 업비트 {dayLabel(result.endWeek)} 종가 · {result.weeksHeld}주 보유</p>
+            <p className="source"><a href={coin.genrankSlug ? genrankBrand(coin.genrankSlug) : genrankQuestion(questions[0]!.slug)}>GenRank.com {coin.name}</a> {weekLabel(since)} 측정 · 업비트 {dayLabel(result.endWeek)} 종가 · {result.weeksHeld}주 보유</p>
           </>
         ) : (
           <p className="result-note">그 주의 업비트 시세가 없거나 아직 한 주가 지나지 않아 채점할 수 없습니다.</p>

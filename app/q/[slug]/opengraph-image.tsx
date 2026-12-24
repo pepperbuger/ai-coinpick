@@ -1,5 +1,4 @@
-import { defaultState, firstWeek, picks, returns } from "../../../lib/data";
-import { dayLabel } from "../../../lib/format";
+import { defaultState, picks, returns } from "../../../lib/data";
 import { ogImage, ogSize } from "../../../lib/og";
 import { SCORED_QUESTIONS, questionOf } from "../../../lib/questions";
 import { score } from "../../../lib/score";
@@ -14,7 +13,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const r = score(defaultState(slug), { picks, returns });
   return ogImage({
     title: `“${questionOf(slug)?.text ?? ""}”`,
-    note: `AI 3곳 이상이 같이 부른 코인을 ${dayLabel(firstWeek)}에 샀다면`,
+    note: r.status === "ok" ? `AI 3곳 이상이 부른 코인, ${r.weeksHeld}주 성적` : "",
     pct: r.status === "ok" ? r.returnPct : null,
   });
 }

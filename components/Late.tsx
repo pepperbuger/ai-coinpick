@@ -8,7 +8,10 @@ import { dayLabel } from "../lib/format";
 export function Late({ lastWeek }: { lastWeek: string }) {
   const [late, setLate] = useState(false);
   useEffect(() => setLate(Date.now() > Date.parse(addDays(lastWeek, 9))), [lastWeek]);
-  if (!late) return null;
+  return late ? <LateNotice lastWeek={lastWeek} /> : null;
+}
+
+export function LateNotice({ lastWeek }: { lastWeek: string }) {
   return (
     <p className="late" role="status">
       이번 주 자료를 아직 받지 못했습니다. 아래 숫자는 {dayLabel(lastWeek)} 측정분까지이고, 자료가 들어오면 다시 채점합니다.

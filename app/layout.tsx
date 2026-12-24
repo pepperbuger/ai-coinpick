@@ -15,9 +15,9 @@ import { SITE_NAME, SITE_URL, genrankHome } from "../lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: `${SITE_NAME}: AI가 부른 코인, 그때 샀으면 지금 얼마일까`, template: `%s | ${SITE_NAME}` },
+  title: { default: `${SITE_NAME}: AI가 유망하다는 코인, 사기 전에 꾹 참아 보세요`, template: `%s | ${SITE_NAME}` },
   description:
-    "AI가 뽑은 유망 코인 글을 보고 살까 말까 할 때 여는 성적표. AI 6곳이 부른 코인을 그 주에 샀다면 지금 몇 %인지 업비트 종가로 채점하고, 안 사고 적어 두면 다음 주에 지킨 돈을 알려 줍니다.",
+    "꾹 누르면 참는 것, 손을 떼면 산 것. AI 6곳이 부른 코인의 지난 8주를 업비트 실제 종가로 채점해 안 산 영수증을 뽑아 줍니다. 이번 주를 장부에 적으면 다음 월요일에 지킨 돈을 알려 줍니다.",
   openGraph: { type: "website", locale: "ko_KR", siteName: SITE_NAME },
   twitter: { card: "summary_large_image" },
 };

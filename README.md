@@ -1,6 +1,6 @@
 # AI 코인픽 성적표
 
-**AI가 유망하다던 코인, 그때 샀으면 지금 얼마일까?**
+**AI가 유망하다는 코인, 사기 전에 꾹 참아 보세요.**
 
 **[사이트 열기: ai-coinpick.vercel.app](https://ai-coinpick.vercel.app)** · [시연 영상 (57초)](https://youtu.be/V9H6uLU_BJE)
 
@@ -54,14 +54,40 @@ API 키는 https://www.genrank.com/api-key 에서 발급합니다. `.env.local`�
 
 | 주소 | 내용 |
 | --- | --- |
-| `/` | 꾹 참기와 안 산 영수증, 사려던 코인 기록, 안 산 코인 장부, 계산기, 나 대 AI, 매주 다시 계산하는 발견 3개, 이번 주 답안지 |
+| `/` | 꾹 참기와 안 산 영수증, 사려던 코인 기록, 안 산 코인 장부, 계산기, 나 대 AI, 매주 다시 계산하는 발견, 이번 주 답안지 |
 | `/q/[slug]` | 질문별 주간 기록과 AI별 성적 |
 | `/coin/[ticker]` | 코인별로 어느 AI가 언제 불렀는지와 수익률 |
 | `/about` | 채점 방법과 빠지는 코인 |
 
-모든 페이지는 빌드할 때 정적 HTML로 만들고, 실행 중에는 외부 API를 부르지 않습니다. 질문을 바꾸면 미리 만든 `/picks/[slug]` JSON을 받습니다. 숫자 옆에는 그 숫자가 나온 GenRank.com 질문이나 코인 페이지 링크와 측정 주를 적습니다.
+모든 페이지는 빌드할 때 정적 HTML로 만들고, 실행 중에는 외부 API를 부르지 않습니다. 질문을 바꾸면 미리 만든 `/picks/[slug]` JSON을 받습니다.
+
+### 주소마다 다른 제목, 설명, 공유 그림
+
+| 주소 | `<title>` | `og:image` |
+| --- | --- | --- |
+| [`/`](https://ai-coinpick.vercel.app/) | AI 코인픽 성적표: AI가 유망하다는 코인, 사기 전에 꾹 참아 보세요 | AI 3곳 이상이 부른 알트코인의 수익률 |
+| [`/q/promising-altcoins-ko`](https://ai-coinpick.vercel.app/q/promising-altcoins-ko) | "가장 유망한 알트코인은?" AI 답변 성적 | 그 질문과 수익률 |
+| [`/coin/ETH`](https://ai-coinpick.vercel.app/coin/ETH) | 이더리움(ETH), AI가 부른 기록과 수익률 | 그 코인과 수익률 |
+| [`/about`](https://ai-coinpick.vercel.app/about) | 채점 방법과 데이터 | 채점 방법 |
+
+`meta description`도 주소마다 그 질문이나 코인의 숫자로 만듭니다. [app/q/[slug]/page.tsx](app/q/%5Bslug%5D/page.tsx)와 [app/coin/[ticker]/page.tsx](app/coin/%5Bticker%5D/page.tsx)의 `generateMetadata`, 같은 폴더의 `opengraph-image.tsx`가 빌드할 때 만들고, 모든 주소는 [sitemap.xml](https://ai-coinpick.vercel.app/sitemap.xml)에 있습니다.
+
+### 숫자에서 GenRank.com으로 가는 링크
+
+숫자 옆에 그 숫자가 나온 GenRank.com 페이지 링크와 측정 주를 적습니다. 주소는 [lib/site.ts](lib/site.ts)에서 만듭니다.
+
+| 화면 | 이어지는 GenRank.com 페이지 (예) |
+| --- | --- |
+| 안 산 영수증, 사려던 코인 기록 | 그 코인: [이더리움](https://www.genrank.com/ko-kr/e/%EC%9D%B4%EB%8D%94%EB%A6%AC%EC%9B%80) |
+| "6곳이 다 불러도" 등 발견 | 근거가 된 질문 5개: [유망한 알트코인](https://www.genrank.com/ko-kr/q/promising-altcoins-ko), [장기 보유할 코인](https://www.genrank.com/ko-kr/q/cryptocurrencies-long-term-holding-ko), [인기 있는 밈코인](https://www.genrank.com/ko-kr/q/popular-meme-coins-ko), [스테이킹할 코인](https://www.genrank.com/ko-kr/q/digital-crypto-best-general-3), [대표 디파이 토큰](https://www.genrank.com/ko-kr/q/leading-defi-tokens-ko) |
+| 계산기 결과 | 고른 질문: [유망한 알트코인](https://www.genrank.com/ko-kr/q/promising-altcoins-ko) |
+| 이번 주 답안지, `/q/[slug]`의 주별 표 | 그 질문과 표에 나온 코인마다 |
+| `/coin/[ticker]` | 그 코인과, 코인이 나온 질문마다 |
+| 장부, 코인 목록 | [암호화폐 카테고리](https://www.genrank.com/ko-kr/c/digital-crypto) |
 
 ### 안 될 때
+
+실제로 뜨는 안내를 [채점 방법 페이지의 "안 될 때 이렇게 알립니다"](https://ai-coinpick.vercel.app/about#notices)에서 같은 컴포넌트로 볼 수 있습니다.
 
 | 상황 | 화면 |
 | --- | --- |
@@ -72,15 +98,52 @@ API 키는 https://www.genrank.com/api-key 에서 발급합니다. `.env.local`�
 | 아직 한 주가 안 지남 | 채점하는 날짜 |
 | 업비트에 없거나 상장 전인 코인 | 뺀 코인 이름, "그 주 시세 없음" |
 | AI가 부른 적 없는 코인 | "한 번도 부르지 않은 코인"과 그 코인의 주별 등락 |
-| 브라우저가 저장을 막음 | 장부에 적지 못했다는 안내 |
+| 브라우저가 저장을 막음 | "이 브라우저에서는 저장이 막혀 있어 적지 못했습니다" |
+| 자바스크립트가 꺼짐 | 단추를 누를 수 없다는 안내와 그대로 볼 수 있는 기록 |
 
-코드는 [components/states.tsx](components/states.tsx), [components/Late.tsx](components/Late.tsx), [components/Ledger.tsx](components/Ledger.tsx)에 있습니다.
+질문을 바꿀 때 받는 자료는 [components/usePicks.ts](components/usePicks.ts)가 느림, 실패, 형식 오류를 가려내고,
+
+```ts
+const slow = setTimeout(() => setResult({ key, state: { status: "slow" } }), SLOW_MS);     // 2.5초
+const timeout = setTimeout(() => abort.abort("timeout"), TIMEOUT_MS);                      // 15초
+fetch(`/picks/${question}`, { signal: abort.signal })
+  .then(async (res) => {
+    if (!res.ok) throw new Error(`응답 ${res.status}`);
+    const body = (await res.json()) as QuestionPicks;
+    if (!Array.isArray(body.picks)) throw new Error("형식이 다른 데이터");
+    // ...
+  })
+  .catch(() => { /* 화면을 떠난 경우가 아니면 */ setResult({ key, state: { status: "error" } }); })
+```
+
+[components/Simulator.tsx](components/Simulator.tsx)가 상태마다 다른 안내를 띄웁니다. 안내 문구는 [components/states.tsx](components/states.tsx)에 있습니다.
+
+```tsx
+{loadedPicks.status === "loading" && <LoadingResult />}
+{loadedPicks.status === "slow" && <LoadingResult slow />}
+{loadedPicks.status === "error" && <DataError onRetry={loadedPicks.retry} />}
+{ai?.status === "empty" && <EmptyResult skipped={ai.skipped} onReset={reset} />}
+```
+
+갱신이 밀렸다는 안내는 [components/Late.tsx](components/Late.tsx)가 모든 페이지 위쪽에 띄웁니다. GenRank API가 오류를 내면 [scripts/lib/genrank.ts](scripts/lib/genrank.ts)가 기다렸다 다시 부르고, 그래도 안 되면 지난 자료를 그대로 둡니다.
 
 ### 휴대폰 화면
 
 폭 320, 360, 390, 430, 768, 1280px에서 `/`, `/q/[slug]`, `/coin/[ticker]`, `/about`을 열어 확인했습니다(2026-12-24). 24가지 모두 가로로 넘치거나 잘린 글자가 없고, 단추 높이는 44px 이상입니다. 폭 390px에서는 주소창을 뺀 높이 664px 안에 "꾹 눌러서 참기" 단추까지 들어옵니다. 860px부터 두 단으로 바뀝니다.
 
-첫 화면은 검은 계산대에서 흰 영수증이 올라오는 모습이고, 나머지는 신문 시세면처럼 흰 종이에 검은 글자와 괘선만 씁니다. 색은 오른 값(빨강)과 내린 값(파랑)에만 씁니다. 제목은 명조, 숫자는 고정폭 글꼴입니다. 규칙은 [app/globals.css](app/globals.css)에 있습니다.
+### 디자인 규칙
+
+첫 화면은 검은 계산대에서 흰 영수증이 올라오는 모습이고, 나머지는 신문 시세면처럼 흰 종이에 검은 글자와 괘선만 씁니다. 그라데이션, 그림자 진 카드, 이모지 아이콘은 쓰지 않습니다. 값은 모두 [app/globals.css](app/globals.css)에 있습니다.
+
+| 항목 | 규칙 |
+| --- | --- |
+| 순서 | 할 일(꾹 참기) → 결과(영수증) → 근거가 되는 발견 하나 → 그 코인의 기록과 장부 → 계산기 → 나머지 발견과 답안지 |
+| 글꼴 | 제목 Noto Serif KR 900, 본문 IBM Plex Sans KR 400/600, 숫자와 영수증 IBM Plex Mono(자릿수가 세로로 맞음) |
+| 크기(390px) | 첫 제목 29px, 구역 제목 23px, 본문 16px, 결과 금액 48px, 출처 14px |
+| 색 | 바탕 `#fff`, 글자 `#111`, 보조 글자 `#595959`. 오른 값만 빨강 `#c8102e`, 내린 값만 파랑 `#0b50c8` |
+| 여백 | 좌우 16px, 구역은 3px 검은 괘선으로 나눔. 계산대만 화면 끝까지 채움 |
+| 손가락 | 꾹 참기 단추 높이 72px, 다른 단추 44px 이상. 누르는 동안 글자 선택과 길게 누르기 메뉴를 막음 |
+| 움직임 | 영수증이 한 줄씩 올라오는 것과 불러오는 중의 줄뿐. 움직임 줄이기 설정이면 끔 |
 
 ## 데이터
 
