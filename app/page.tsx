@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { Findings } from "../components/Findings";
-import { Ledger } from "../components/Ledger";
+import { Findings, RiseFact } from "../components/Findings";
+import { Front } from "../components/Ledger";
 import { Simulator } from "../components/Simulator";
 import { ThisWeek } from "../components/ThisWeek";
 import { coins, defaultState, firstWeek, lastWeek, payload, picks, questionPicks, weeks } from "../lib/data";
@@ -17,11 +17,17 @@ export default function Home() {
   const popular = tallyCoins(picks, question, lastWeek).flatMap((t) => t.coin.ticker ?? []).slice(0, 3);
   return (
     <>
-      <div className="lede">
-        <h1>AI가 유망하다는 코인, <span className="nowrap">사기 전에</span> 성적부터</h1>
-        <p>“AI가 뽑은 유망 코인” 글을 보고 업비트를 열기 직전에. AI가 부를 때마다 샀다면 어떻게 됐을까요.</p>
-      </div>
-      <Ledger payload={payload} popular={popular} />
+      <Front
+        payload={payload}
+        popular={popular}
+        title={
+          <>
+            <h1>AI가 유망하다는 코인, <span className="nowrap">꾹 참아 보세요</span></h1>
+            <p>“AI가 뽑은 유망 코인” 글을 보고 업비트를 열기 직전에. 지난 8주 실제 종가로 채점합니다.</p>
+          </>
+        }
+        fact={<RiseFact />}
+      />
       <div className="lede next">
         <h2>AI 말대로 샀다면, {dayLabel(firstWeek)}부터 지금까지</h2>
         <p>ChatGPT, Claude, Gemini, 구글, 네이버 AI가 같이 부른 코인을 업비트 종가로 채점했습니다. 밑줄 친 단어를 눌러 조건을 바꿔 보세요.</p>

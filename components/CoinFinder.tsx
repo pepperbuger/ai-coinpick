@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { MAX_MINE } from "../lib/share";
 
 const QUICK = ["BTC", "XRP", "ETH", "DOGE"];
@@ -15,9 +15,13 @@ type Props = {
   quick?: string[];
   /** 하나만 고른다. 새로 고르면 앞의 것과 바뀐다 */
   single?: boolean;
+  /** 검색 칸을 접어 두고 바로 고르는 단추만 보인다 */
+  hidden?: boolean;
+  /** 단추 줄 끝에 덧붙이는 단추 */
+  more?: ReactNode;
 };
 
-export function CoinFinder({ id, label, names, mine, onChange, quick = QUICK, single = false }: Props) {
+export function CoinFinder({ id, label, names, mine, onChange, quick = QUICK, single = false, hidden = false, more }: Props) {
   const [query, setQuery] = useState("");
   const full = !single && mine.length >= MAX_MINE;
   const q = query.trim().toLowerCase().replaceAll(" ", "");
@@ -36,7 +40,7 @@ export function CoinFinder({ id, label, names, mine, onChange, quick = QUICK, si
 
   return (
     <>
-      <div className="finder">
+      <div className="finder" hidden={hidden}>
         <label className="sr" htmlFor={id}>{label}</label>
         <input
           id={id}
@@ -79,6 +83,7 @@ export function CoinFinder({ id, label, names, mine, onChange, quick = QUICK, si
               + {names[t]}
             </button>
           ))}
+        {more}
       </div>
     </>
   );

@@ -8,11 +8,17 @@ export function weekLabel(week: string): string {
   return `${year}-${String(number).padStart(2, "0")}주`;
 }
 
+/** 측정 기간. 같은 해면 뒤쪽 연도를 줄인다 */
+export function weekRange(from: string, to: string): string {
+  const [a, b] = [weekLabel(from), weekLabel(to)];
+  return a === b ? a : `${a}~${a.slice(0, 5) === b.slice(0, 5) ? b.slice(5) : b}`;
+}
+
 export const won = (n: number) => `${Math.round(n).toLocaleString("ko-KR")}원`;
 
-export function signedPct(n: number, unit = "%"): string {
-  const text = Math.abs(n).toFixed(2);
-  if (Number(text) === 0) return `0.00${unit}`;
+export function signedPct(n: number, unit = "%", digits = 2): string {
+  const text = Math.abs(n).toFixed(digits);
+  if (Number(text) === 0) return `${text}${unit}`;
   return `${n > 0 ? "+" : "−"}${text}${unit}`;
 }
 

@@ -32,7 +32,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <div className="wrap">
             <div className="masthead-top">
               <Link className="masthead-name" href="/">{SITE_NAME}</Link>
-              <span className="small mute">{weekLabel(lastWeek)} 측정분까지, 매주 월요일 갱신</span>
+              <span className="small mute">{weekLabel(lastWeek)} 측정<span className="wide-only">분까지, 매주 월요일 갱신</span></span>
             </div>
             <nav aria-label="질문별 성적">
               {SCORED_QUESTIONS.map((q) => <Link key={q.slug} href={`/q/${q.slug}`}>{q.label}</Link>)}

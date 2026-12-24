@@ -1,21 +1,23 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { dayLabel, shortDate, signedPct, trend, weekLabel, won } from "../lib/format";
 import { calendarFile, coinRecord, ledgerLine, moneyLabel, openWeek, savedMoney, scoredOn, settle, type CoinRecord, type Note } from "../lib/ledger";
 import type { SitePayload } from "../lib/payload";
 import { SITE_URL, genrankBrand, genrankHome } from "../lib/site";
 import { SURFACES, surfaceName } from "../lib/surfaces";
-import { CoinFinder } from "./CoinFinder";
 import { Amount, Choice } from "./fields";
+import { Hold } from "./Hold";
 import { useLedger } from "./useLedger";
 
 const STRIP_WEEKS = 8;
 const LEDGER_URL = `${SITE_URL}/#ledger`;
 const man = (amount: number) => `${(amount / 10_000).toLocaleString("ko-KR")}만 원`;
 
-/** 사기 직전: 코인을 고르면 AI가 불렀던 주의 성적을 보여 주고, 안 사고 적어 두면 다음 주에 채점한다 */
-export function Ledger({ payload, popular }: { payload: SitePayload; popular: string[] }) {
+type Props = { payload: SitePayload; popular: string[]; title: ReactNode; fact: ReactNode };
+
+/** 사기 직전: 지난 주들을 꾹 참아 보고, 그 코인의 기록을 확인하고, 이번 주는 안 사고 장부에 적는다 */
+export function Front({ payload, popular, title, fact }: Props) {
   const { names } = payload;
   const open = openWeek(payload);
   const [ticker, setTicker] = useState(popular[0] ?? "BTC");
@@ -41,11 +43,15 @@ export function Ledger({ payload, popular }: { payload: SitePayload; popular: st
 
   return (
     <>
+      <Hold
+        payload={payload} ticker={ticker} popular={popular} onTicker={setTicker}
+        onWrite={() => add({ ticker, week: open, amount: 1_000_000 })}
+        written={notes.some((n) => n.ticker === ticker && n.week === open)}
+      >
+        {title}
+      </Hold>
+      {fact}
       <section className="check" id="check">
-        <div className="check-find">
-          <h2>사려던 코인</h2>
-          <CoinFinder id="check-search" label="사려던 코인 찾기" names={names} mine={[ticker]} quick={popular} single onChange={([t]) => t && setTicker(t)} />
-        </div>
         <Record ticker={ticker} record={record} payload={payload} />
         <div className="check-write">
           <p className="sentence">
@@ -82,7 +88,7 @@ function Record({ ticker, record, payload }: { ticker: string; record: CoinRecor
   const everCalled = record.weeks.some((w) => w.surfaces.length > 0);
   return (
     <div className="check-record" aria-live="polite">
-      <h3>{name} <span className="num">{ticker}</span></h3>
+      <h2>{name}, AI가 부른 주마다 샀다면</h2>
       {everCalled ? (
         <p>
           이번 주 AI {SURFACES.length}곳 중 <strong>{now.surfaces.length}곳</strong>이 불렀습니다{last && `(지난주 ${last.surfaces.length}곳)`}.{" "}
@@ -120,7 +126,7 @@ function Strip({ weeks, open }: { weeks: CoinRecord["weeks"]; open: string }) {
                 <span className={`strip-bar ${trend(pct)} ${surfaces.length === 0 ? "hollow" : ""}`} style={{ height: `${(Math.abs(pct) / max) * 50}%` }} />
               )}
             </span>
-            <span className={`num ${pct === null ? "mute" : trend(pct)}`}>{pct !== null ? signedPct(pct, "").slice(0, -1) : week === open ? "채점 전" : "상장 전"}</span>
+            <span className={`num ${pct === null ? "mute" : trend(pct)}`}>{pct !== null ? signedPct(pct, "", 1) : week === open ? "채점 전" : "상장 전"}</span>
             <span>{surfaces.length}곳</span>
             <span className="mute">{shortDate(week)}</span>
           </li>

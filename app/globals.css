@@ -36,6 +36,7 @@ button, input, select { font: inherit; color: inherit; }
 .mute { color: var(--mute); }
 .small { font-size: 14px; }
 .nowrap { white-space: nowrap; }
+.wide-only { display: none; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* 제호 */
@@ -123,12 +124,67 @@ th:last-child, td:last-child { padding-right: 0; }
 
 a.btn { text-decoration: none; }
 
+/* 꾹 참기: 검은 계산대에서 흰 영수증이 올라온다 */
+.hold { padding: 16px 0 0; display: grid; gap: 12px; }
+.hold > * { min-width: 0; }
+.hold h1 { font-size: clamp(27px, 7.4vw, 52px); }
+.hold-text > p { margin-top: 6px; line-height: 1.5; }
+.hold .finder { margin-top: 10px; }
+.hold .chips { margin-top: 10px; gap: 6px; }
+.hold .chip { padding: 0 11px; }
+.stage { background: var(--ink); color: var(--paper); margin: 0 -16px; padding: 14px 16px 12px; }
+.stage-window { height: 212px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+.stage[data-phase="done"] .stage-window { height: auto; }
+.slot { height: 8px; background: #000; border: 1px solid #555; border-radius: 4px; margin: 0 -4px; }
+.paper { width: min(100%, 420px); margin: 0 auto; flex: none; background: var(--paper); color: var(--ink); padding: 20px 16px 12px; font: 400 14px/1.4 var(--mono);
+  clip-path: polygon(0 6px, 2.5% 0, 5% 6px, 7.5% 0, 10% 6px, 12.5% 0, 15% 6px, 17.5% 0, 20% 6px, 22.5% 0, 25% 6px, 27.5% 0, 30% 6px, 32.5% 0, 35% 6px, 37.5% 0, 40% 6px, 42.5% 0, 45% 6px, 47.5% 0, 50% 6px, 52.5% 0, 55% 6px, 57.5% 0, 60% 6px, 62.5% 0, 65% 6px, 67.5% 0, 70% 6px, 72.5% 0, 75% 6px, 77.5% 0, 80% 6px, 82.5% 0, 85% 6px, 87.5% 0, 90% 6px, 92.5% 0, 95% 6px, 97.5% 0, 100% 6px, 100% 100%, 0 100%); }
+.paper h2 { font: 900 22px/1.3 var(--serif); text-align: center; }
+.paper-item { display: flex; justify-content: space-between; border: dashed var(--ink); border-width: 1px 0; margin-top: 8px; padding: 6px 0; font-weight: 600; }
+.paper-wait { padding: 26px 0 32px; text-align: center; font-family: var(--sans); }
+.paper ol { padding-top: 6px; }
+.paper li { overflow: hidden; animation: print 0.22s steps(5) both; }
+.printed li { animation: none; }
+@keyframes print { from { max-height: 0; } to { max-height: 24px; } }
+.paper-line { display: grid; grid-template-columns: 3.4em 1fr 3em 4.6em; line-height: 22px; font-variant-numeric: tabular-nums; }
+.paper-line > :last-child { text-align: right; font-weight: 600; }
+.paper-line.bought { background: var(--ink); color: var(--paper); margin: 0 -6px; padding: 0 6px; }
+.paper-line.bought > * { color: inherit; }
+.paper dl { border-top: 1px dashed var(--ink); margin-top: 8px; padding-top: 8px; }
+.paper dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.paper dd { font-weight: 600; font-variant-numeric: tabular-nums; }
+.paper-result dt { font: 900 22px/1.6 var(--serif); }
+.paper-result dd { font-size: clamp(26px, 8.4vw, 34px); letter-spacing: -0.05em; }
+.paper-foot { border-top: 1px dashed var(--ink); margin-top: 8px; padding-top: 8px; font: 400 12px/1.6 var(--sans); text-align: center; }
+.callers { display: flex; justify-content: space-between; gap: 4px; margin-top: 10px; font-size: 11px; line-height: 20px; white-space: nowrap; letter-spacing: -0.04em; }
+.callers li { color: #9a9a9a; border-bottom: 2px solid #444; }
+.callers li.on { color: var(--paper); border-color: var(--paper); }
+.key { width: 100%; min-height: 72px; margin-top: 10px; padding: 8px 12px; border: 0; border-radius: 6px; background: var(--paper); color: var(--ink); box-shadow: 0 6px 0 #8c8c8c; cursor: pointer; font-size: 14px; line-height: 1.4;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.key strong { display: block; font: 900 22px/1.3 var(--serif); }
+.key .num { letter-spacing: -0.05em; }
+.key:active, .stage[data-phase="hold"] .key { transform: translateY(5px); box-shadow: 0 1px 0 #8c8c8c; }
+.stage :focus-visible { outline-color: var(--paper); outline-offset: 4px; }
+.paper :focus-visible { outline-color: var(--ink); }
+.step { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.step .key { font: 900 19px/1.3 var(--serif); touch-action: manipulation; }
+.stage-note { min-height: 30px; margin-top: 14px; font-size: 14px; text-align: center; }
+.plain { border: 0; background: none; padding: 0; min-height: 30px; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.done { max-width: 420px; margin: 0 auto; }
+.done .key { margin-top: 16px; }
+.done-next { margin-top: 14px; }
+.done-more { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+.done-more .btn { background: none; color: var(--paper); border-color: var(--paper); }
+
+/* 첫 발견 */
+.fact { border-top: 0; }
+.ticks { display: flex; flex-wrap: wrap; gap: 5px; margin: 14px 0 12px; }
+.ticks span { width: 13px; height: 22px; border: 1.5px solid var(--ink); }
+.ticks .rose { background: var(--up); border-color: var(--up); }
+
 /* 사기 전에: 코인 기록과 안 산 코인 장부 */
 .check { display: grid; gap: 16px; }
 .check > * { min-width: 0; }
 .check .sentence { line-height: 1.9; }
-.check-record h3 { font: 900 22px/1.4 var(--serif); }
-.check-record h3 .num { font-size: 15px; font-weight: 500; }
 .check-record p { margin-top: 6px; }
 .check-record figure { margin-top: 14px; }
 .check-record figure + p { margin-top: 14px; }
@@ -181,19 +237,26 @@ footer p + p { margin-top: 6px; }
 
 @media (min-width: 860px) {
   .wrap { padding: 0 32px; }
+  .wide-only { display: inline; }
   .masthead-name { font-size: 28px; }
   .masthead nav { margin: 0; padding: 0; }
   .lede { padding: 44px 0 34px; }
   .sim { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px 48px; padding-top: 28px; }
   .check { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr; gap: 20px 48px; }
   .check-record { grid-column: 2; grid-row: 1 / 3; }
+  .hold { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 48px; padding-top: 36px; align-items: center; }
+  .hold-text > p { margin-top: 16px; }
+  .hold .chips { margin-top: 22px; }
+  .stage { margin: 0; padding: 24px 28px 14px; }
+  .stage-window { height: 262px; }
+  .callers { font-size: 13px; }
   .strip-plot { height: 110px; }
   .strip li { font-size: 14px; }
   .sentence { font-size: 23px; }
   .amount { font-size: 23px; }
   .duel { padding: 26px 28px; }
   .wide { grid-column: 1 / -1; }
-  .news { grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  .news { grid-template-columns: repeat(2, 1fr); gap: 32px; }
   .coin-list { columns: 4; }
   section { padding: 22px 0 48px; }
   h2 { font-size: 28px; }
